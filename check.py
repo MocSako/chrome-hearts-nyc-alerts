@@ -8,6 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LOG = HERE / "check.log"
+STATE = HERE / "seen.json"
 BOOK_URL = "https://waitwhile.com/locations/chromehearts/services?registration=booking"
 API = "https://api.waitwhile.com/v2/public/visits/chromehearts/first-available-slots"
 SERVICE_ID = "WHmjBONC1Mcf8VSqjWar"  # Personal Shopping
@@ -36,6 +37,12 @@ def fetch_slots():
         return json.load(r)
 
 
+def slot_key(s):
+    if isinstance(s, dict):
+        return s.get("time") or s.get("date") or s.get("startTime") or json.dumps(s, sort_keys=True)
+    return str(s)
+
+
 def main():
     try:
         slots = fetch_slots()
@@ -45,7 +52,14 @@ def main():
     if not isinstance(slots, list):
         log(f"unexpected response: {str(slots)[:200]}")
         return
-    log(f"{len(slots)} open slot(s)")
+    seen = set(json.loads(STATE.read_text())) if STATE.exists() else set()
+    keys = [slot_key(s) for s in slots]
+    new = [k for k in keys if k not in seen]
+    if new:
+        log(f"ALERT {new}")
+    else:
+        log(f"ok, {len(slots)} slot(s), nothing new")
+    STATE.write_text(json.dumps(sorted(seen | set(keys))[-500:]))
 
 
 if __name__ == "__main__":
