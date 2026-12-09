@@ -37,7 +37,14 @@ def fetch_slots():
 
 
 def main():
-    slots = fetch_slots()
+    try:
+        slots = fetch_slots()
+    except Exception as e:
+        log(f"fetch error: {e}")
+        return
+    if not isinstance(slots, list):
+        log(f"unexpected response: {str(slots)[:200]}")
+        return
     log(f"{len(slots)} open slot(s)")
 
 
