@@ -4,10 +4,18 @@ import json
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
+from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+LOG = HERE / "check.log"
 BOOK_URL = "https://waitwhile.com/locations/chromehearts/services?registration=booking"
 API = "https://api.waitwhile.com/v2/public/visits/chromehearts/first-available-slots"
 SERVICE_ID = "WHmjBONC1Mcf8VSqjWar"  # Personal Shopping
+
+
+def log(msg):
+    with LOG.open("a") as fh:
+        fh.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {msg}\n")
 
 
 def fetch_slots():
@@ -30,7 +38,7 @@ def fetch_slots():
 
 def main():
     slots = fetch_slots()
-    print(f"{len(slots)} open slot(s)")
+    log(f"{len(slots)} open slot(s)")
 
 
 if __name__ == "__main__":
