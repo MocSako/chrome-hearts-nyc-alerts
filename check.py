@@ -16,6 +16,18 @@ API = "https://api.waitwhile.com/v2/public/visits/chromehearts/first-available-s
 SERVICE_ID = "WHmjBONC1Mcf8VSqjWar"  # Personal Shopping
 
 
+def load_config():
+    cfg = {}
+    f = HERE / "config.env"
+    if f.exists():
+        for line in f.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                cfg[k.strip()] = v.strip().strip('"')
+    return cfg
+
+
 def log(msg):
     with LOG.open("a") as fh:
         fh.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {msg}\n")
