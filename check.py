@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Alert when Chrome Hearts NYC (West Village) has an open Personal Shopping slot."""
 import json
+import sys
 import subprocess
 import urllib.parse
 import urllib.request
@@ -51,6 +52,9 @@ def notify(title, body):
 
 
 def main():
+    if "--test" in sys.argv:
+        notify("Chrome Hearts NYC (test)", "Test alert. If you see this, alerts work.")
+        return
     try:
         slots = fetch_slots()
     except Exception as e:
