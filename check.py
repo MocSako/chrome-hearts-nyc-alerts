@@ -47,6 +47,7 @@ def slot_key(s):
 def notify(title, body):
     script = f'display notification {json.dumps(body)} with title {json.dumps(title)} sound name "Glass"'
     subprocess.run(["osascript", "-e", script], check=False)
+    subprocess.run(["open", BOOK_URL], check=False)
 
 
 def main():
