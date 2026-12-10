@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Alert when Chrome Hearts NYC (West Village) has an open Personal Shopping slot."""
 import json
+import subprocess
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
@@ -43,6 +44,11 @@ def slot_key(s):
     return str(s)
 
 
+def notify(title, body):
+    script = f'display notification {json.dumps(body)} with title {json.dumps(title)} sound name "Glass"'
+    subprocess.run(["osascript", "-e", script], check=False)
+
+
 def main():
     try:
         slots = fetch_slots()
@@ -56,6 +62,8 @@ def main():
     keys = [slot_key(s) for s in slots]
     new = [k for k in keys if k not in seen]
     if new:
+        body = "Open slot(s): " + ", ".join(new[:3]) + ". Book now!"
+        notify("Chrome Hearts NYC appointment open", body)
         log(f"ALERT {new}")
     else:
         log(f"ok, {len(slots)} slot(s), nothing new")
