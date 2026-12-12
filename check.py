@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Alert when Chrome Hearts NYC (West Village) has an open Personal Shopping slot."""
+"""Alert when Chrome Hearts NYC (West Village) has an open Personal Shopping slot.
+
+Polls Waitwhile's public availability endpoint. Alerts once per newly seen slot.
+Optional phone push: set NTFY_TOPIC in config.env (install the free ntfy app and
+subscribe to the same topic).
+"""
 import json
 import sys
 import subprocess
