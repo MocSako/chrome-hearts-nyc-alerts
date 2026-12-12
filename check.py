@@ -57,15 +57,27 @@ def slot_key(s):
     return str(s)
 
 
-def notify(title, body):
+def notify(title, body, cfg):
     script = f'display notification {json.dumps(body)} with title {json.dumps(title)} sound name "Glass"'
     subprocess.run(["osascript", "-e", script], check=False)
     subprocess.run(["open", BOOK_URL], check=False)
+    topic = cfg.get("NTFY_TOPIC")
+    if topic:
+        req = urllib.request.Request(
+            f"https://ntfy.sh/{topic}",
+            data=body.encode(),
+            headers={"Title": title, "Priority": "urgent", "Click": BOOK_URL, "Tags": "rotating_light"},
+        )
+        try:
+            urllib.request.urlopen(req, timeout=15)
+        except Exception as e:
+            log(f"ntfy failed: {e}")
 
 
 def main():
+    cfg = load_config()
     if "--test" in sys.argv:
-        notify("Chrome Hearts NYC (test)", "Test alert. If you see this, alerts work.")
+        notify("Chrome Hearts NYC (test)", "Test alert. If you see this, alerts work.", cfg)
         return
     try:
         slots = fetch_slots()
@@ -80,7 +92,7 @@ def main():
     new = [k for k in keys if k not in seen]
     if new:
         body = "Open slot(s): " + ", ".join(new[:3]) + ". Book now!"
-        notify("Chrome Hearts NYC appointment open", body)
+        notify("Chrome Hearts NYC appointment open", body, cfg)
         log(f"ALERT {new}")
     else:
         log(f"ok, {len(slots)} slot(s), nothing new")
