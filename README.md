@@ -1,3 +1,18 @@
 # chrome-hearts-alert
 
 Get a notification when an appointment opens up at the Chrome Hearts store in New York (West Village).
+
+It watches the store's public Waitwhile booking feed for **Personal Shopping** slots
+(party of 1) and alerts you the moment one opens. It never books for you.
+
+## Setup (macOS)
+
+```sh
+git clone https://github.com/MocSako/chrome-hearts-alert.git
+cd chrome-hearts-alert
+./install.sh
+python3 check.py --test   # should show a notification
+```
+
+If no notification appears, allow notifications for Script Editor in
+System Settings > Notifications.
