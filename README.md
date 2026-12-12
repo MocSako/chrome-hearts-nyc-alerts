@@ -16,3 +16,9 @@ python3 check.py --test   # should show a notification
 
 If no notification appears, allow notifications for Script Editor in
 System Settings > Notifications.
+
+## Phone alerts
+
+1. Install the free [ntfy](https://ntfy.sh) app.
+2. Subscribe to a topic name that is hard to guess.
+3. Put the same name after `NTFY_TOPIC=` in `config.env`.
