@@ -22,3 +22,10 @@ System Settings > Notifications.
 1. Install the free [ntfy](https://ntfy.sh) app.
 2. Subscribe to a topic name that is hard to guess.
 3. Put the same name after `NTFY_TOPIC=` in `config.env`.
+
+## Notes
+
+- Runs only while your Mac is awake.
+- Each slot alerts once; state lives in `seen.json`.
+- To watch a different service, change `SERVICE_ID` in `check.py`.
+- Stop it any time with `./uninstall.sh`.
