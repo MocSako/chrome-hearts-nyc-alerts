@@ -4,8 +4,11 @@
 Polls Waitwhile's public availability endpoint. Alerts once per newly seen slot.
 Optional phone push: set NTFY_TOPIC in config.env (install the free ntfy app and
 subscribe to the same topic).
+Optional email: set GMAIL_ADDRESS and GMAIL_APP_PASSWORD in config.env.
 """
 import json
+import smtplib
+from email.message import EmailMessage
 import sys
 import subprocess
 import urllib.parse
@@ -77,6 +80,25 @@ def notify(title, body, cfg):
             urllib.request.urlopen(req, timeout=15)
         except Exception as e:
             log(f"ntfy failed: {e}")
+    send_email(title, body, cfg)
+
+
+def send_email(title, body, cfg):
+    user = cfg.get("GMAIL_ADDRESS")
+    pw = cfg.get("GMAIL_APP_PASSWORD", "").replace(" ", "")
+    if not (user and pw):
+        return
+    msg = EmailMessage()
+    msg["Subject"] = title
+    msg["From"] = user
+    msg["To"] = cfg.get("EMAIL_TO") or user
+    msg.set_content(f"{body}\n\nBook here: {BOOK_URL}\n")
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as smtp:
+            smtp.login(user, pw)
+            smtp.send_message(msg)
+    except Exception as e:
+        log(f"email failed: {e}")
 
 
 def main():
